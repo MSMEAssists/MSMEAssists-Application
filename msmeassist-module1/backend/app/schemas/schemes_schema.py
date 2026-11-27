@@ -32,6 +32,7 @@ class SchemeCitationOut(BaseModel):
     chunk_id: Optional[str] = None
     official_application_url: Optional[str] = None
     application_portal_url: Optional[str] = None
+    circular_pdf_url: Optional[str] = None
     scheme_details_url: Optional[str] = None
     verification_status: Optional[str] = None
 
@@ -44,6 +45,10 @@ class DiscoveredSchemeOut(BaseModel):
     official_url: str
     official_application_url: Optional[str] = None
     application_portal_url: Optional[str] = None
+    circular_pdf_url: Optional[str] = None
+    subsidy_rate: Optional[str] = None
+    estimated_benefit: Optional[str] = None
+    reason_for_match: Optional[str] = None
     scheme_details_url: Optional[str] = None
     verification_status: Optional[str] = None
     page_number: Optional[int] = None

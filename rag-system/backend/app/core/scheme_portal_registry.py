@@ -31,19 +31,27 @@ class SchemePortalMetadata:
     application_portal_url: Optional[str]
     issuing_authority: str
     verification_status: str  # "verified" | "verified_offline" | "unverified"
+    circular_pdf_url: Optional[str] = None
+    sectors: List[str] = field(default_factory=lambda: ["manufacturing", "services", "trade"])
+    subsidy_rate: str = "Subsidy / Credit Support Available"
+    max_benefit_inr: Optional[float] = None
     aliases: List[str] = field(default_factory=list)
     keywords: List[str] = field(default_factory=list)
 
 
-# Authoritative Registry of Central and State MSME Schemes
+# Authoritative Registry of Central, Sectoral, and State MSME Schemes
 CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
     "pmegp": SchemePortalMetadata(
         scheme_name="Prime Minister's Employment Generation Programme (PMEGP)",
         official_source_url="https://www.msme.gov.in/offerings/schemes-and-services",
         scheme_details_url="https://www.msme.gov.in/offerings/schemes-and-services/details/prime-ministers-employment-generation-programme-pmegp-xITN2YDN2QWa",
-        application_portal_url="https://pmegp.msme.gov.in/Home/Homepage",
+        application_portal_url="https://www.kviconline.gov.in/pmegpeportal/jsp/pmegponline.jsp",
         issuing_authority="Ministry of Micro, Small and Medium Enterprises, Govt. of India",
         verification_status="verified",
+        circular_pdf_url="https://www.msme.gov.in/sites/default/files/PMEGP-Scheme-Guidelines-updated.pdf",
+        sectors=["manufacturing", "services", "food_processing", "agro_allied", "textiles"],
+        subsidy_rate="15% - 35% Capital Subsidy",
+        max_benefit_inr=5000000.0,
         aliases=[
             "pmegp",
             "prime minister employment generation",
@@ -54,13 +62,59 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         ],
         keywords=["pmegp", "margin money subsidy", "kvic", "coir board", "dic", "50 lakh", "20 lakh"],
     ),
+    "pmmsy": SchemePortalMetadata(
+        scheme_name="Pradhan Mantri Matsya Sampada Yojana (PMMSY - Fisheries)",
+        official_source_url="https://pmmsy.dof.gov.in/",
+        scheme_details_url="https://pmmsy.dof.gov.in/",
+        application_portal_url="https://pmmsy.dof.gov.in/",
+        issuing_authority="Department of Fisheries, Ministry of Fisheries, Animal Husbandry & Dairying",
+        verification_status="verified",
+        circular_pdf_url="https://dof.gov.in/sites/default/files/2020-07/PMMSY_Guidelines.pdf",
+        sectors=["fisheries", "aquaculture", "fish_processing", "marine", "inland_fisheries"],
+        subsidy_rate="40% (General) to 60% (Women/SC/ST) Grant",
+        max_benefit_inr=6000000.0,
+        aliases=[
+            "pmmsy",
+            "matsya sampada",
+            "fishery",
+            "fisheries",
+            "aquaculture",
+            "fish farming",
+            "pradhan mantri matsya sampada yojana",
+        ],
+        keywords=["fishery", "aquaculture", "pmmsy", "biofloc", "fish pond", "hatchery", "cold chain"],
+    ),
+    "pmfme": SchemePortalMetadata(
+        scheme_name="PM Formalisation of Micro Food Processing Enterprises (PMFME)",
+        official_source_url="https://pmfme.mofpi.gov.in/",
+        scheme_details_url="https://pmfme.mofpi.gov.in/",
+        application_portal_url="https://pmfme.mofpi.gov.in/pmfme/#/Home-Page",
+        issuing_authority="Ministry of Food Processing Industries, Govt. of India",
+        verification_status="verified",
+        circular_pdf_url="https://pmfme.mofpi.gov.in/pmfme/assets/docs/PMFME_Scheme_Guidelines.pdf",
+        sectors=["food_processing", "agro_processing", "agriculture_allied", "beverages"],
+        subsidy_rate="35% Credit-linked Capital Subsidy (Up to ₹10 Lakhs)",
+        max_benefit_inr=1000000.0,
+        aliases=[
+            "pmfme",
+            "food processing",
+            "micro food processing",
+            "odop",
+            "one district one product",
+        ],
+        keywords=["pmfme", "food processing", "bakery", "spice unit", "oil mill", "flour mill", "odop"],
+    ),
     "zed": SchemePortalMetadata(
         scheme_name="MSME Sustainable (ZED) Certification Scheme",
         official_source_url="https://zed.msme.gov.in/",
         scheme_details_url="https://zed.msme.gov.in/",
-        application_portal_url="https://zed.msme.gov.in/account/register",
+        application_portal_url="https://zed.msme.gov.in/",
         issuing_authority="Ministry of Micro, Small and Medium Enterprises, Govt. of India",
         verification_status="verified",
+        circular_pdf_url="https://zed.msme.gov.in/public/guidelines/ZED_Guidelines_2022.pdf",
+        sectors=["manufacturing", "engineering", "textiles", "plastics", "chemicals"],
+        subsidy_rate="Up to 80% Subsidy on Certification Cost",
+        max_benefit_inr=500000.0,
         aliases=[
             "zed",
             "zero defect zero effect",
@@ -70,6 +124,61 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         ],
         keywords=["zed", "zero defect", "sustainable manufacturing", "bronze silver gold", "certification subsidy"],
     ),
+    "cgtmse": SchemePortalMetadata(
+        scheme_name="Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE)",
+        official_source_url="https://cgtmse.in/",
+        scheme_details_url="https://cgtmse.in/",
+        application_portal_url="https://www.jansamarth.in/business-loan",
+        issuing_authority="Ministry of MSME & SIDBI",
+        verification_status="verified",
+        circular_pdf_url="https://www.cgtmse.in/Files/Circulars/Circular_212.pdf",
+        sectors=["manufacturing", "services", "food_processing", "trade", "fisheries"],
+        subsidy_rate="100% Collateral-Free Bank Guarantee up to ₹5 Cr",
+        max_benefit_inr=50000000.0,
+        aliases=[
+            "cgtmse",
+            "credit guarantee fund trust",
+            "credit guarantee scheme",
+        ],
+        keywords=["cgtmse", "collateral-free loan", "credit guarantee", "member lending institutions", "mli"],
+    ),
+    "mudra": SchemePortalMetadata(
+        scheme_name="Pradhan Mantri MUDRA Yojana (PMMY)",
+        official_source_url="https://www.mudra.org.in/",
+        scheme_details_url="https://www.mudra.org.in/",
+        application_portal_url="https://www.jansamarth.in/apply-loan?scheme=mudra",
+        issuing_authority="Micro Units Development and Refinance Agency Ltd. (MUDRA)",
+        verification_status="verified",
+        circular_pdf_url="https://www.mudra.org.in/Default/DownloadFile/PMMY_Guidelines.pdf",
+        sectors=["services", "trade", "retail", "manufacturing", "fisheries", "allied_agriculture"],
+        subsidy_rate="Zero Collateral Micro Loans up to ₹20 Lakhs",
+        max_benefit_inr=2000000.0,
+        aliases=[
+            "mudra",
+            "pmmy",
+            "pradhan mantri mudra yojana",
+            "shishu kishore tarun",
+        ],
+        keywords=["mudra", "pmmy", "shishu", "kishore", "tarun", "micro units refinance"],
+    ),
+    "standup_india": SchemePortalMetadata(
+        scheme_name="Stand-Up India Scheme for Greenfield Enterprises",
+        official_source_url="https://www.standupmitra.in/",
+        scheme_details_url="https://www.standupmitra.in/",
+        application_portal_url="https://www.standupmitra.in/Login/Register",
+        issuing_authority="Department of Financial Services & SIDBI",
+        verification_status="verified",
+        circular_pdf_url="https://www.standupmitra.in/Home/ViewGuidelines",
+        sectors=["manufacturing", "services", "trade", "agro_processing", "fisheries"],
+        subsidy_rate="Bank Loans from ₹10 Lakh to ₹1 Crore for Women & SC/ST",
+        max_benefit_inr=10000000.0,
+        aliases=[
+            "stand-up india",
+            "standup india",
+            "standupmitra",
+        ],
+        keywords=["stand-up india", "standup india", "sc st women entrepreneurs", "greenfield enterprise", "10 lakh to 1 crore"],
+    ),
     "samadhaan": SchemePortalMetadata(
         scheme_name="MSME Samadhaan — Delayed Payment Monitoring System (MSEFC)",
         official_source_url="https://samadhaan.msme.gov.in/",
@@ -77,6 +186,10 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         application_portal_url="https://samadhaan.msme.gov.in/MyMsme/MSEFC/MSEFC_Welcome.aspx",
         issuing_authority="Ministry of Micro, Small and Medium Enterprises, Govt. of India",
         verification_status="verified",
+        circular_pdf_url="https://samadhaan.msme.gov.in/MyMsme/MSEFC/MSEFC_Faq.aspx",
+        sectors=["manufacturing", "services", "trade"],
+        subsidy_rate="Statutory 3x RBI Bank Rate Compound Interest on Dues",
+        max_benefit_inr=None,
         aliases=[
             "samadhaan",
             "msme samadhaan",
@@ -89,6 +202,38 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         ],
         keywords=["samadhaan", "delayed payment", "msefc", "buyer dues", "45 days", "compound interest"],
     ),
+    "sisfs": SchemePortalMetadata(
+        scheme_name="Startup India Seed Fund Scheme (SISFS)",
+        official_source_url="https://seedfund.startupindia.gov.in/",
+        scheme_details_url="https://seedfund.startupindia.gov.in/",
+        application_portal_url="https://seedfund.startupindia.gov.in/",
+        issuing_authority="Department for Promotion of Industry and Internal Trade (DPIIT)",
+        verification_status="verified",
+        circular_pdf_url="https://seedfund.startupindia.gov.in/assets/guidelines/guidelines.pdf",
+        sectors=["it_tech", "startups", "biotech", "manufacturing", "services"],
+        subsidy_rate="Grants up to ₹20L for Prototype + Debt up to ₹50L for Commercialization",
+        max_benefit_inr=5000000.0,
+        aliases=[
+            "sisfs",
+            "startup india seed fund",
+            "seed fund scheme",
+        ],
+        keywords=["seed fund", "sisfs", "proof of concept", "prototype", "incubator grant"],
+    ),
+    "samarth": SchemePortalMetadata(
+        scheme_name="SAMARTH (Scheme for Capacity Building in Textile Sector)",
+        official_source_url="https://samarth-textiles.gov.in/",
+        scheme_details_url="https://samarth-textiles.gov.in/",
+        application_portal_url="https://samarth-textiles.gov.in/",
+        issuing_authority="Ministry of Textiles, Govt. of India",
+        verification_status="verified",
+        circular_pdf_url="https://samarth-textiles.gov.in/guidelines",
+        sectors=["textiles", "apparel", "garments", "handloom", "weaving"],
+        subsidy_rate="100% Funded Skill Training & Direct Industry Placement",
+        max_benefit_inr=2500000.0,
+        aliases=["samarth", "samarth textile", "textile skill scheme"],
+        keywords=["textiles", "samarth", "weaving", "spinning", "apparel", "garment"],
+    ),
     "mse_cdp": SchemePortalMetadata(
         scheme_name="Micro and Small Enterprises Cluster Development Programme (MSE-CDP)",
         official_source_url="https://cluster.dcmsme.gov.in/",
@@ -96,6 +241,10 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         application_portal_url="https://cluster.dcmsme.gov.in/",
         issuing_authority="Office of Development Commissioner (MSME), Govt. of India",
         verification_status="verified",
+        circular_pdf_url="https://cluster.dcmsme.gov.in/MSECDP_guidelines.pdf",
+        sectors=["manufacturing", "engineering", "agro_processing", "textiles", "fisheries"],
+        subsidy_rate="Up to 80% Govt Grant on Common Facility Centers (CFC)",
+        max_benefit_inr=300000000.0,
         aliases=[
             "mse-cdp",
             "mse cdp",
@@ -105,20 +254,6 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         ],
         keywords=["cluster development", "mse-cdp", "common facility", "infrastructure development"],
     ),
-    "sisfs": SchemePortalMetadata(
-        scheme_name="Startup India Seed Fund Scheme (SISFS)",
-        official_source_url="https://seedfund.startupindia.gov.in/",
-        scheme_details_url="https://seedfund.startupindia.gov.in/",
-        application_portal_url="https://seedfund.startupindia.gov.in/",
-        issuing_authority="Department for Promotion of Industry and Internal Trade (DPIIT)",
-        verification_status="verified",
-        aliases=[
-            "sisfs",
-            "startup india seed fund",
-            "seed fund scheme",
-        ],
-        keywords=["seed fund", "sisfs", "proof of concept", "prototype", "incubator grant"],
-    ),
     "ts_ipass": SchemePortalMetadata(
         scheme_name="Telangana State Industrial Project Approval and Self-Certification System (TS-iPASS)",
         official_source_url="https://ipass.telangana.gov.in/",
@@ -126,6 +261,10 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         application_portal_url="https://ipass.telangana.gov.in/",
         issuing_authority="Department of Industries & Commerce, Government of Telangana",
         verification_status="verified",
+        circular_pdf_url="https://ipass.telangana.gov.in/docs/TSIPASS_Act.pdf",
+        sectors=["manufacturing", "services", "food_processing", "it_tech"],
+        subsidy_rate="Single-Window 15-30 Day Statutory Clearances + State Capital Subsidies",
+        max_benefit_inr=20000000.0,
         aliases=[
             "ts-ipass",
             "ts ipass",
@@ -136,56 +275,17 @@ CANONICAL_SCHEME_REGISTRY: Dict[str, SchemePortalMetadata] = {
         ],
         keywords=["ts-ipass", "t-idea", "t-pride", "single window clearance", "telangana industrial"],
     ),
-    "standup_india": SchemePortalMetadata(
-        scheme_name="Stand-Up India Scheme for Greenfield Enterprises",
-        official_source_url="https://www.standupmitra.in/",
-        scheme_details_url="https://www.standupmitra.in/",
-        application_portal_url="https://www.standupmitra.in/Login/Register",
-        issuing_authority="Department of Financial Services & SIDBI",
-        verification_status="verified",
-        aliases=[
-            "stand-up india",
-            "standup india",
-            "standupmitra",
-        ],
-        keywords=["stand-up india", "standup india", "sc st women entrepreneurs", "greenfield enterprise", "10 lakh to 1 crore"],
-    ),
-    "cgtmse": SchemePortalMetadata(
-        scheme_name="Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE)",
-        official_source_url="https://cgtmse.in/",
-        scheme_details_url="https://cgtmse.in/",
-        application_portal_url=None,  # Applied via Member Lending Institutions (Banks/NBFCs)
-        issuing_authority="Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE)",
-        verification_status="verified_offline",
-        aliases=[
-            "cgtmse",
-            "credit guarantee fund trust",
-            "credit guarantee scheme",
-        ],
-        keywords=["cgtmse", "collateral-free loan", "credit guarantee", "member lending institutions", "mli"],
-    ),
-    "mudra": SchemePortalMetadata(
-        scheme_name="Pradhan Mantri MUDRA Yojana (PMMY)",
-        official_source_url="https://www.mudra.org.in/",
-        scheme_details_url="https://www.mudra.org.in/",
-        application_portal_url=None,  # Applied via Scheduled Commercial Banks, RRBs, MFIs
-        issuing_authority="Micro Units Development and Refinance Agency Ltd. (MUDRA)",
-        verification_status="verified_offline",
-        aliases=[
-            "mudra",
-            "pmmy",
-            "pradhan mantri mudra yojana",
-            "shishu kishore tarun",
-        ],
-        keywords=["mudra", "pmmy", "shishu", "kishore", "tarun", "micro units refinance"],
-    ),
     "sfurti": SchemePortalMetadata(
         scheme_name="Scheme of Fund for Regeneration of Traditional Industries (SFURTI)",
         official_source_url="https://cluster.dcmsme.gov.in/",
         scheme_details_url="https://cluster.dcmsme.gov.in/",
-        application_portal_url="https://cluster.dcmsme.gov.in/",
+        application_portal_url="https://sfurti.msme.gov.in/",
         issuing_authority="Ministry of Micro, Small and Medium Enterprises, Govt. of India",
         verification_status="verified",
+        circular_pdf_url="https://sfurti.msme.gov.in/Document/SFURTI_Guidelines.pdf",
+        sectors=["handicrafts", "agro_allied", "coir", "khadi", "artisans"],
+        subsidy_rate="Up to ₹5 Crore Grant per Artisan Cluster",
+        max_benefit_inr=50000000.0,
         aliases=["sfurti", "regeneration of traditional industries"],
         keywords=["sfurti", "artisans", "traditional industries", "khadi cluster"],
     ),
@@ -216,6 +316,12 @@ def _match_single_text(target: str) -> Optional[SchemePortalMetadata]:
         return CANONICAL_SCHEME_REGISTRY["standup_india"]
     if re.search(r"\b(mse-?cdp|cluster\s*development\s*programme)\b", target_lower):
         return CANONICAL_SCHEME_REGISTRY["mse_cdp"]
+    if re.search(r"\b(pmmsy|matsya\s*sampada|fisher(?:y|ies)|aquaculture)\b", target_lower):
+        return CANONICAL_SCHEME_REGISTRY["pmmsy"]
+    if re.search(r"\b(pmfme|food\s*processing|odop)\b", target_lower):
+        return CANONICAL_SCHEME_REGISTRY["pmfme"]
+    if re.search(r"\b(samarth|textile\s*skill)\b", target_lower):
+        return CANONICAL_SCHEME_REGISTRY["samarth"]
     if re.search(r"\b(sfurti|regeneration\s*of\s*traditional)\b", target_lower):
         return CANONICAL_SCHEME_REGISTRY["sfurti"]
 

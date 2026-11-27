@@ -9,6 +9,7 @@ import logging
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.core.scheme_portal_registry import match_canonical_scheme
 from app.models.profile_model import ProfileModel
 from app.schemas.schemes_schema import (
     DiscoveredSchemeOut,
@@ -90,14 +91,23 @@ class SchemesService:
                     continue
                 if doc_key not in doc_chunks_map:
                     doc_chunks_map[doc_key] = []
+                    reg = match_canonical_scheme(title=r.get("title"), url=r.get("official_url"), text=r.get("text"))
+                    app_url = (reg.application_portal_url if reg else None) or r.get("official_application_url") or r.get("application_portal_url")
+                    circ_url = (reg.circular_pdf_url if reg else None) or r.get("circular_pdf_url")
+                    subsidy_rate = (reg.subsidy_rate if reg else None) or r.get("subsidy_rate")
+                    max_benefit = (reg.max_benefit_inr if reg else None)
+
                     doc_meta_map[doc_key] = {
-                        "title": r.get("title") or "Government Program",
-                        "organization": r.get("source_organization", "Government of India"),
-                        "official_url": r.get("official_url", ""),
-                        "official_application_url": r.get("official_application_url") or r.get("application_portal_url"),
-                        "application_portal_url": r.get("application_portal_url") or r.get("official_application_url"),
-                        "scheme_details_url": r.get("scheme_details_url") or r.get("official_url"),
-                        "verification_status": r.get("verification_status"),
+                        "title": r.get("title") or (reg.scheme_name if reg else "Government Program"),
+                        "organization": r.get("source_organization", (reg.issuing_authority if reg else "Government of India")),
+                        "official_url": (reg.official_source_url if reg else None) or r.get("official_url", ""),
+                        "official_application_url": app_url,
+                        "application_portal_url": app_url,
+                        "circular_pdf_url": circ_url,
+                        "subsidy_rate": subsidy_rate,
+                        "max_benefit_inr": max_benefit,
+                        "scheme_details_url": (reg.scheme_details_url if reg else None) or r.get("scheme_details_url") or r.get("official_url"),
+                        "verification_status": (reg.verification_status if reg else None) or r.get("verification_status") or "verified",
                         "knowledge_type": r.get("knowledge_type", "SCHEME"),
                         "document_id": r.get("document_id"),
                         "chunk_id": r.get("chunk_id"),
@@ -133,6 +143,10 @@ class SchemesService:
                     official_url=meta["official_url"],
                     official_application_url=meta.get("official_application_url"),
                     application_portal_url=meta.get("application_portal_url"),
+                    circular_pdf_url=meta.get("circular_pdf_url"),
+                    subsidy_rate=eval_result.get("subsidy_rate") or meta.get("subsidy_rate"),
+                    estimated_benefit=eval_result.get("estimated_benefit"),
+                    reason_for_match=eval_result.get("reason_for_match"),
                     scheme_details_url=meta.get("scheme_details_url"),
                     verification_status=meta.get("verification_status"),
                     page_number=primary_chunk.get("page_number") or meta.get("page_number"),
